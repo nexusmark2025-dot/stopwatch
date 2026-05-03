@@ -1,0 +1,273 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.flip-clock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    perspective: 600px;
+}
+
+/* ── Clock container (holds units & separators) ── */
+.clock-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    perspective: 1200px;
+    margin-bottom: 40px;
+}
+
+/* ── Separator (colon) ── */
+.separator {
+    font-family: 'Bebas Neue', 'Arial Black', Arial, sans-serif;
+    font-size: 120px;
+    color: #fff;
+    user-select: none;
+    line-height: 300px;
+}
+
+.separator.small {
+    font-size: 60px;
+    line-height: 350px;
+    align-self: center;
+    margin-top: 50px;
+}
+
+/* ── Each unit (HH, MM, SS) ── */
+.unit {
+    position: relative;
+    width: 240px;
+    height: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+}
+
+.unit.small {
+    width: 120px;
+    height: 130px;
+    align-self: flex-end;
+    margin-left: -10px;
+    margin-bottom: 0;
+}
+
+/* Center dividing line */
+.unit::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: #000;
+    z-index: 20;
+}
+
+/* ── Number helper ── */
+.num {
+    display: block;
+    width: 240px;
+    height: 300px;
+    line-height: 300px;
+    text-align: center;
+    font-family: 'Bebas Neue', 'Arial Black', Arial, sans-serif;
+    font-weight: 900;
+    font-size: 210px;
+    letter-spacing: -5px;
+    color: #fff;
+}
+
+.unit.small .num {
+    width: 120px;
+    height: 130px;
+    line-height: 130px;
+    font-size: 85px;
+    letter-spacing: 0;
+}
+
+/* ── Static top half (upper portion of CURRENT number) ── */
+.top-half {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    /* 70px */
+    overflow: hidden;
+    background: #1b1b1b;
+}
+
+/* .num inside: full 140px line-height, top 70px visible = upper half ✓ */
+
+/* ── Static bottom half (lower portion of CURRENT number) ── */
+.bottom-half {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    background: #111;
+}
+
+.bottom-half .num {
+    margin-top: -150px;
+    color: #aaa;
+}
+
+.unit.small .bottom-half .num {
+    margin-top: -65px;
+}
+
+/* ── Animated top panel (shows OLD number, flips away) ── */
+.flip-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    background: #1b1b1b;
+    transform-origin: bottom center;
+    transform: rotateX(0deg);
+    /* default: visible, covering static-top */
+    z-index: 10;
+}
+
+/* ── Animated bottom panel (shows NEW number, flips in) ── */
+.flip-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    background: #111;
+    transform-origin: top center;
+    transform: rotateX(90deg);
+    /* default: perpendicular = invisible */
+    z-index: 10;
+}
+
+.flip-bottom .num {
+    margin-top: -150px;
+    color: #aaa;
+}
+
+.unit.small .flip-bottom .num {
+    margin-top: -65px;
+}
+
+/* ── Trigger animations via .flipping class ── */
+.flipping .flip-top {
+    /* top flips away in 0.25s */
+    animation: goUp 0.25s ease-in both;
+}
+
+.flipping .flip-bottom {
+    /* bottom waits 0.25s for top to finish, then flips in over 0.25s */
+    animation: goDown 0.25s ease-out 0.25s both;
+}
+
+@keyframes goUp {
+    from {
+        transform: rotateX(0deg);
+    }
+
+    to {
+        transform: rotateX(-90deg);
+    }
+}
+
+@keyframes goDown {
+    from {
+        transform: rotateX(90deg);
+    }
+
+    to {
+        transform: rotateX(0deg);
+    }
+}
+
+/* ── Controls (hidden, reveal on hover, bottom-right) ── */
+.controls {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    z-index: 100;
+}
+
+.controls:hover {
+    opacity: 1;
+}
+
+.controls button {
+    background: #1c1c1c;
+    color: #ccc;
+    border: 1px solid #333;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.controls button:hover {
+    background: #333;
+    color: #fff;
+    transform: translateY(-2px);
+    border-color: #555;
+}
+
+#fullscreenBtn {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid #333;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    z-index: 100;
+    transition: all 0.2s;
+    opacity: 0.4;
+}
+
+#fullscreenBtn:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #666;
+}
